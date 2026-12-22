@@ -1843,12 +1843,6 @@
           <p><strong class="sand">Challenge:</strong> city data stayed in the old language after a language change, and translated text had to reach the backend.</p>
           <p class="mt-sm"><strong class="sand">Solution:</strong> requests depend on the locale signal and reload on change; the API client sends <span class="code-chip">Accept-Language</span>; RTL uses Cairo and logical CSS.</p>
         </div>
-        <div class="card">
-          <div class="icon-badge">03</div>
-          <h3>Overlays and dialogs</h3>
-          <p><strong class="sand">Challenge:</strong> the custom backdrop did not size correctly on medium screens.</p>
-          <p class="mt-sm"><strong class="sand">Solution:</strong> Angular CDK Overlay handles position, scroll blocking, Escape and focus trap. Dialogs become bottom sheets on small screens.</p>
-        </div>
       </div>
 
       <div class="card green mt">
