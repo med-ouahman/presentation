@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AtlasMatch — Frontend work</title>
+<style>
+  :root {
+    /* Read from frontend/src/styles.scss (dark theme tokens) */
+    --bg: #040511;                    /* stadium midnight */
+    --surface-lowest: #080b18;
+    --surface-low: #0f1714;
+    --surface: #17211c;
+    --surface-high: #1e2b25;
+    --text: #f2f4f0;
+    --muted: #b5c2ba;
+    --outline: #2c3b34;
+    --outline-strong: #7d8c83;
+    --primary: #11d915;
+    --primary-soft: #102d24;
+    --primary-text: #b9f5d8;
+    --sandstone: #d8c7a8;
+    --moroccan-red: #c1272d;
+    --brand-green: #1ec21e;
+    --warm-ivory: #f7f5ef;
+    --error: #f88b8e;
+    --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+    --font-arabic: "Cairo", "Segoe UI", Tahoma, sans-serif;
+    --font-mono: "Red Hat Mono", "SFMono-Regular", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(1000px 560px at 88% -12%, rgba(17, 217, 21, .10), transparent 62%),
+      radial-gradient(820px 460px at -5% 105%, rgba(216, 199, 168, .08), transparent 60%),
+      linear-gradient(180deg, rgba(8, 11, 24, .35), transparent 40%);
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: .28;
+    background-image:
+      linear-gradient(rgba(44, 59, 52, .25) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(44, 59, 52, .25) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(circle at 60% 35%, #000 0%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle at 60% 35%, #000 0%, transparent 72%);
+  }
+
+  /* ---------- Chrome ---------- */
+  .progress {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: rgba(44, 59, 52, .65);
+    z-index: 40;
+  }
+  .progress > span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--brand-green), var(--primary), var(--sandstone));
+    transition: width .35s ease;
+  }
+
+  .topbar, .bottombar {
+    position: fixed;
+    left: 0; right: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px clamp(16px, 4vw, 44px);
+    pointer-events: none;
+  }
+  .topbar { top: 3px; }
+  .bottombar { bottom: 0; padding-bottom: 12px; }
+  .topbar > *, .bottombar > * { pointer-events: auto; }
+
+  .brand {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: -.02em;
+    color: var(--text);
+    background: rgba(4, 5, 17, .6);
+    border: 1px solid var(--outline);
+    border-radius: 999px;
+    padding: 6px 12px;
+    backdrop-filter: blur(8px);
+  }
+  .brand .g { color: var(--brand-green); }
+  .brand .r { color: var(--moroccan-red); }
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: .62rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--outline);
+    background: rgba(8, 11, 24, .72);
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: .74rem;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+  .ghost-btn:hover { color: var(--text); border-color: var(--outline-strong); }
+  .ghost-btn[aria-pressed="true"] {
+    color: var(--primary-text);
+    border-color: rgba(17, 217, 21, .45);
+    background: var(--primary-soft);
+  }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: .66rem;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 5px;
+    padding: 1px 5px;
+    color: var(--text);
+    background: rgba(255, 255, 255, .05);
+  }
+  .counter {
+    font-family: var(--font-mono);
+    font-size: .76rem;
+    color: var(--text);
+    background: rgba(8, 11, 24, .72);
+    border: 1px solid var(--outline);
+    border-radius: 999px;
+    padding: 7px 11px;
+    white-space: nowrap;
+  }
+  .hint {
+    font-size: .7rem;
+    color: rgba(181, 194, 186, .72);
+    background: rgba(4, 5, 17, .5);
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .time-chip {
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    color: var(--sandstone);
+    background: rgba(4, 5, 17, .6);
+    border: 1px solid rgba(216, 199, 168, .22);
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* ---------- Slides ---------- */
+  .deck { position: fixed; inset: 0; z-index: 1; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    padding: 76px clamp(18px, 5vw, 72px) 62px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(22px) scale(.995);
+    transition: opacity .32s ease, transform .32s ease, visibility .32s;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .slide.leaving {
+    transform: translateX(-22px) scale(.995);
+  }
+  .slide-inner {
+    width: 100%;
+    max-width: 1280px;
+    margin: auto;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-family: var(--font-mono);
+    font-size: .7rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--primary);
+    opacity: .8;
+  }
+  h1, h2, h3, h4 { font-family: var(--font-display); color: var(--text); }
+  h1 {
+    margin: 0 0 18px;
+    font-size: clamp(2.6rem, 6.2vw, 5.4rem);
+    line-height: .95;
+    letter-spacing: -.035em;
+  }
+  h2 {
+    margin: 0 0 10px;
+    font-size: clamp(1.7rem, 3.25vw, 2.85rem);
+    line-height: 1.04;
+    letter-spacing: -.025em;
+  }
+  h3 { margin: 0 0 7px; font-size: 1.02rem; letter-spacing: -.01em; }
+  p { margin: 0; }
+  .lede {
+    max-width: 68ch;
+    color: var(--muted);
+    font-size: clamp(.94rem, 1.15vw, 1.08rem);
+    line-height: 1.55;
+  }
+  .accent { color: var(--primary); }
+  .sand { color: var(--sandstone); }
+  .small { font-size: .8rem; color: var(--muted); line-height: 1.5; }
+  .mono { font-family: var(--font-mono); font-size: .78rem; }
+  .nowrap { white-space: nowrap; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--outline);
+    background: rgba(8, 11, 24, .7);
+    color: var(--muted);
+    font-size: .74rem;
+    line-height: 1.2;
+  }
+  .chip strong { color: var(--text); font-weight: 600; }
+  .chip.green { border-color: rgba(17, 217, 21, .35); color: var(--primary-text); background: var(--primary-soft); }
+
+  .rule {
+    height: 1px;
+    background: linear-gradient(90deg, var(--outline), transparent);
+    margin: 20px 0;
+  }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(18px, 3vw, 40px);
+    align-items: center;
+  }
+  .grid2.wide-left { grid-template-columns: 1.18fr .82fr; }
+  .grid2.wide-right { grid-template-columns: .9fr 1.1fr; }
+  .grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .stack-lg { display: flex; flex-direction: column; gap: 18px; }
+  .mt { margin-top: 16px; }
+  .mt-sm { margin-top: 10px; }
+
+  .card {
+    background: linear-gradient(180deg, rgba(23, 33, 28, .82), rgba(8, 11, 24, .88));
+    border: 1px solid var(--outline);
+    border-radius: 16px;
+    padding: 16px 17px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .18);
+  }
+  .card.compact { padding: 13px 15px; }
+  .card.green {
+    border-color: rgba(17, 217, 21, .32);
+    background: linear-gradient(180deg, rgba(16, 45, 36, .92), rgba(8, 11, 24, .9));
+  }
+  .card.warn {
+    border-color: rgba(216, 199, 168, .28);
+    background: linear-gradient(180deg, rgba(30, 43, 37, .75), rgba(8, 11, 24, .88));
+  }
+  .card p, .card li { color: var(--muted); font-size: .86rem; line-height: 1.48; }
+  .card ul { margin: 8px 0 0; padding-left: 17px; display: flex; flex-direction: column; gap: 5px; }
+  .card li::marker { color: var(--primary); }
+
+  .card-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: .63rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--sandstone);
+    margin-bottom: 8px;
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 0 3px rgba(17, 217, 21, .12);
+    flex: 0 0 auto;
+  }
+  .dot.sand { background: var(--sandstone); box-shadow: 0 0 0 3px rgba(216, 199, 168, .12); }
+  .dot.red { background: var(--error); box-shadow: 0 0 0 3px rgba(248, 139, 142, .12); }
+
+  .icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid rgba(17, 217, 21, .28);
+    font-family: var(--font-mono);
+    font-size: .74rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  /* ---------- Screenshots + placeholders ---------- */
+  .shots { display: grid; gap: 12px; }
+  .shots.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shots.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shots.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .shots.stack { grid-template-columns: 1fr; }
+
+  .shot {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 13px;
+    border: 1px solid var(--outline);
+    background: #080b18;
+    aspect-ratio: 16 / 10;
+    min-height: 96px;
+  }
+  .shot.wide { aspect-ratio: 16 / 8.4; }
+  .shot.tall { aspect-ratio: 4 / 3; }
+  .shot img {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+  .shot.contain img { object-fit: contain; object-position: center top; background: #0b1020; }
+  .shot img.missing { display: none; }
+  .shot img.zoomable { cursor: zoom-in; }
+
+  /* ---------- View image button + lightbox ---------- */
+  .view-img {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(17, 217, 21, .45);
+    background: rgba(4, 5, 17, .86);
+    color: var(--primary-text);
+    font-family: var(--font-mono);
+    font-size: .62rem;
+    letter-spacing: .04em;
+    cursor: zoom-in;
+    backdrop-filter: blur(6px);
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .view-img:hover,
+  .view-img:focus-visible {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    transform: translateY(-1px);
+  }
+  .view-img span { font-size: .74rem; line-height: 1; }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 34px 28px 58px;
+    background: rgba(4, 5, 17, .94);
+    backdrop-filter: blur(10px);
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; animation: lbIn .2s ease both; }
+  @keyframes lbIn { from { opacity: 0; } to { opacity: 1; } }
+  .lightbox-figure {
+    position: relative;
+    margin: 0;
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .lightbox-figure img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(96vw, 1500px);
+    max-height: calc(100vh - 150px);
+    border-radius: 12px;
+    border: 1px solid var(--outline);
+    background: #0b1020;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
+  }
+  .lightbox-caption { color: var(--muted); font-size: .78rem; text-align: center; }
+  .lightbox-close {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--outline-strong);
+    background: rgba(15, 23, 20, .92);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    cursor: pointer;
+  }
+  .lightbox-close:hover,
+  .lightbox-close:focus-visible { border-color: var(--primary); color: var(--primary-text); }
+  .lightbox-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 16px;
+    text-align: center;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: .66rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .ph {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 14px 12px 34px;
+    text-align: center;
+    color: var(--muted);
+    font-size: .72rem;
+    line-height: 1.35;
+    background:
+      repeating-linear-gradient(135deg, rgba(255, 255, 255, .022) 0 10px, transparent 10px 20px),
+      #0a0f1d;
+  }
+  .ph-tag {
+    font-family: var(--font-mono);
+    font-size: .56rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--sandstone);
+    border: 1px solid rgba(216, 199, 168, .32);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .ph strong {
+    font-family: var(--font-mono);
+    font-size: .76rem;
+    color: var(--primary-text);
+    font-weight: 600;
+    word-break: break-word;
+  }
+  .ph span:last-child { max-width: 28ch; }
+  figcaption {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 2;
+    padding: 3px 8px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, .13);
+    background: rgba(4, 5, 17, .84);
+    color: var(--text);
+    font-size: .66rem;
+    line-height: 1.3;
+    backdrop-filter: blur(6px);
+  }
+
+  /* ---------- Diagrams ---------- */
+  .diagram {
+    border: 1px solid var(--outline);
+    border-radius: 16px;
+    padding: 16px;
+    background: linear-gradient(180deg, rgba(15, 23, 20, .75), rgba(8, 11, 24, .85));
+  }
+  .flow { display: flex; flex-direction: column; gap: 8px; }
+  .frow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .fnode {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--outline);
+    background: rgba(8, 11, 24, .8);
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .fnode small {
+    display: block;
+    font-family: var(--font-body);
+    font-size: .64rem;
+    color: var(--muted);
+  }
+  .fnode.start { border-color: rgba(216, 199, 168, .4); color: var(--sandstone); }
+  .fnode.init { border-color: rgba(216, 199, 168, .35); background: rgba(30, 43, 37, .7); }
+  .fnode.ok { border-color: rgba(17, 217, 21, .45); background: var(--primary-soft); color: var(--primary-text); }
+  .fnode.warn { border-color: rgba(248, 139, 142, .45); background: rgba(127, 20, 24, .28); color: #ffd4d5; }
+  .fnode.unverified { border-color: rgba(216, 199, 168, .35); background: rgba(216, 199, 168, .08); }
+  .farrow { color: var(--primary); font-family: var(--font-mono); font-size: .82rem; }
+  .fnote {
+    margin-left: 4px;
+    font-size: .68rem;
+    color: var(--muted);
+  }
+  .fbranch {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding-left: 14px;
+    border-left: 1px dashed rgba(125, 140, 131, .45);
+    margin-left: 9px;
+  }
+  .fbranch-label {
+    flex: 0 0 auto;
+    font-family: var(--font-mono);
+    font-size: .64rem;
+    color: var(--sandstone);
+    padding: 7px 0;
+    min-width: 44px;
+  }
+
+  .pipeline {
+    display: flex;
+    align-items: stretch;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .pnode {
+    flex: 1 1 120px;
+    min-width: 112px;
+    padding: 10px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--outline);
+    background: rgba(8, 11, 24, .82);
+  }
+  .pnode .step {
+    font-family: var(--font-mono);
+    font-size: .58rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--sandstone);
+    margin-bottom: 4px;
+  }
+  .pnode strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: .8rem;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .pnode span {
+    display: block;
+    font-size: .67rem;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+  .pnode.key { border-color: rgba(17, 217, 21, .38); background: var(--primary-soft); }
+  .parrow {
+    display: flex;
+    align-items: center;
+    color: var(--primary);
+    font-family: var(--font-mono);
+    font-size: .86rem;
+    padding: 0 1px;
+  }
+
+  pre.tree {
+    margin: 0;
+    padding: 15px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--outline);
+    background: rgba(8, 11, 24, .86);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  pre.tree b { color: var(--text); font-weight: 600; }
+  pre.tree em { color: var(--primary); font-style: normal; }
+  pre.tree i { color: var(--sandstone); font-style: normal; }
+
+  .code-chip {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    background: rgba(255, 255, 255, .045);
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    color: var(--primary-text);
+    white-space: nowrap;
+  }
+  .code-line {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--outline);
+    background: rgba(8, 11, 24, .78);
+    font-family: var(--font-mono);
+    font-size: .69rem;
+    color: var(--muted);
+    line-height: 1.5;
+    overflow-x: auto;
+  }
+  .code-line b { color: var(--primary-text); font-weight: 500; }
+
+  /* Swatches */
+  .swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+  .swatch {
+    border: 1px solid var(--outline);
+    border-radius: 11px;
+    overflow: hidden;
+    background: rgba(8, 11, 24, .75);
+  }
+  .swatch-color { height: 38px; border-bottom: 1px solid var(--outline); }
+  .swatch-info { padding: 8px 9px; }
+  .swatch-info strong { display: block; font-size: .72rem; color: var(--text); font-weight: 600; }
+  .swatch-info span { display: block; font-family: var(--font-mono); font-size: .62rem; color: var(--muted); margin-top: 2px; }
+
+  .type-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(44, 59, 52, .65);
+  }
+  .type-row:last-child { border-bottom: 0; }
+  .type-row .sample { color: var(--text); }
+  .type-row .meta { font-family: var(--font-mono); font-size: .64rem; color: var(--muted); text-align: right; }
+  .sample-display { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
+  .sample-body { font-family: var(--font-body); font-size: .9rem; }
+  .sample-arabic { font-family: var(--font-arabic); font-size: 1.05rem; }
+  .sample-mono { font-family: var(--font-mono); font-size: .82rem; }
+
+  /* Journey */
+  .journey {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 6px 0 2px;
+  }
+  .journey-step {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--outline);
+    background: rgba(8, 11, 24, .78);
+    font-size: .78rem;
+    color: var(--text);
+  }
+  .journey-step.hot { border-color: rgba(17, 217, 21, .35); background: var(--primary-soft); color: var(--primary-text); }
+  .journey-arrow { color: var(--primary); font-family: var(--font-mono); font-size: .8rem; }
+
+  /* Title slide */
+  .title-wrap { position: relative; }
+  .title-mark {
+    position: absolute;
+    right: -1vw;
+    top: -12vh;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(10rem, 26vw, 24rem);
+    line-height: .8;
+    letter-spacing: -.06em;
+    color: rgba(17, 217, 21, .055);
+    pointer-events: none;
+    user-select: none;
+  }
+  .title-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 26px;
+    color: var(--muted);
+    font-size: .82rem;
+  }
+  .title-meta .sep { width: 4px; height: 4px; border-radius: 50%; background: var(--outline-strong); }
+
+  /* Demo timeline */
+  .timeline { display: flex; flex-direction: column; gap: 9px; }
+  .tstep {
+    display: grid;
+    grid-template-columns: 86px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--outline);
+    background: linear-gradient(180deg, rgba(23, 33, 28, .72), rgba(8, 11, 24, .82));
+  }
+  .tstep .t {
+    font-family: var(--font-mono);
+    font-size: .7rem;
+    color: var(--sandstone);
+    padding-top: 1px;
+    white-space: nowrap;
+  }
+  .tstep strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: .86rem;
+    margin-bottom: 2px;
+    color: var(--text);
+  }
+  .tstep span { display: block; font-size: .78rem; line-height: 1.4; color: var(--muted); }
+
+  .list-tight { margin: 8px 0 0; padding-left: 17px; display: flex; flex-direction: column; gap: 6px; }
+  .list-tight li { color: var(--muted); font-size: .86rem; line-height: 1.45; }
+  .list-tight li::marker { color: var(--primary); }
+  .list-tight strong { color: var(--text); font-weight: 600; }
+
+  .divider-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 10px;
+    font-family: var(--font-mono);
+    font-size: .64rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--sandstone);
+  }
+  .divider-label::after { content: ""; flex: 1; height: 1px; background: var(--outline); }
+
+  /* ---------- Speaker notes ---------- */
+  .notes {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 30;
+    max-height: min(46vh, 430px);
+    display: flex;
+    flex-direction: column;
+    background: rgba(8, 11, 24, .97);
+    border-top: 1px solid rgba(17, 217, 21, .35);
+    box-shadow: 0 -24px 60px rgba(0, 0, 0, .5);
+    transform: translateY(105%);
+    transition: transform .3s ease;
+    backdrop-filter: blur(12px);
+  }
+  .notes.open { transform: translateY(0); }
+  .notes-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px clamp(16px, 4vw, 44px);
+    border-bottom: 1px solid var(--outline);
+    flex: 0 0 auto;
+  }
+  .notes-head strong {
+    font-family: var(--font-display);
+    font-size: .9rem;
+    color: var(--text);
+  }
+  .notes-head .ntime {
+    font-family: var(--font-mono);
+    font-size: .68rem;
+    color: var(--sandstone);
+    border: 1px solid rgba(216, 199, 168, .28);
+    border-radius: 999px;
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+  .notes-head .nlabel {
+    font-family: var(--font-mono);
+    font-size: .6rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  .notes-close {
+    margin-left: auto;
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--outline);
+    background: transparent;
+    color: var(--muted);
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .notes-close:hover { color: var(--text); border-color: var(--outline-strong); }
+  .notes-body {
+    padding: 14px clamp(16px, 4vw, 44px) 20px;
+    overflow-y: auto;
+    color: var(--muted);
+    font-size: .87rem;
+    line-height: 1.58;
+  }
+  .notes-body p { margin: 0 0 9px; }
+  .notes-body p:last-child { margin-bottom: 0; }
+  .notes-body strong { color: var(--text); }
+  .notes-body ul { margin: 0 0 9px; padding-left: 18px; }
+  .notes-body li { margin-bottom: 4px; }
+  .notes-body code {
+    font-family: var(--font-mono);
+    font-size: .78em;
+    color: var(--primary-text);
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 4px;
+    padding: 1px 4px;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1050px) {
+    .shots.five { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid2, .grid2.wide-left, .grid2.wide-right { grid-template-columns: 1fr; align-items: start; }
+    .slide { padding-top: 70px; }
+    .grid2 .shots.two { max-width: 640px; }
+  }
+  @media (max-width: 760px) {
+    .slide { padding: 66px 14px 54px; }
+    .slide-inner { margin: 0 auto; }
+    h1 { font-size: clamp(2.3rem, 12vw, 3.6rem); }
+    h2 { font-size: clamp(1.5rem, 7.5vw, 2.1rem); }
+    .grid3, .shots.three { grid-template-columns: 1fr; }
+    .shots.five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .shots.two { grid-template-columns: 1fr; }
+    .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .brand-sub { display: none; }
+    .hint { display: none; }
+    .topbar, .bottombar { padding-left: 12px; padding-right: 12px; }
+    .tstep { grid-template-columns: 74px 1fr; }
+    .pipeline { flex-direction: column; }
+    .parrow { transform: rotate(90deg); align-self: flex-start; margin-left: 18px; }
+    .card { padding: 14px; }
+    .notes { max-height: 52vh; }
+  }
+  @media (max-height: 760px) and (min-width: 761px) {
+    .slide { padding-top: 64px; padding-bottom: 52px; }
+    .card { padding: 13px 14px; }
+    .shot { aspect-ratio: 16 / 8.5; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .notes, .progress > span { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<header class="topbar">
+  <div class="brand" aria-label="AtlasMatch Frontend">
+    <span><span class="g">Atlas</span><span class="r">Match</span></span>
+    <span class="brand-sub">Frontend</span>
+  </div>
+  <div class="top-actions">
+    <button id="notesBtn" class="ghost-btn interactive" type="button" aria-pressed="false" aria-controls="notes">
+      Notes <kbd>N</kbd>
+    </button>
+    <span id="counter" class="counter" aria-live="polite">01 / 15</span>
+  </div>
+</header>
+
+<main id="deck" class="deck">
+
+  <!-- 1 ---------------------------------------------------------------- -->
+  <section class="slide" data-title="Title" data-time="0:20">
+    <div class="slide-inner title-wrap">
+      <div class="title-mark" aria-hidden="true">30</div>
+      <p class="eyebrow">Evaluation presentation · Frontend</p>
+      <h1>AtlasMatch<br><span class="accent">frontend work</span></h1>
+      <p class="lede">Foundation, authentication, design system and discovery for a travel and community platform for visitors to Morocco during the FIFA World Cup 2030.</p>
+      <div class="chips mt">
+        <span class="chip green"><strong>Angular 21</strong></span>
+        <span class="chip">Standalone components</span>
+        <span class="chip">Signals</span>
+        <span class="chip">Session-based auth</span>
+        <span class="chip">Transloco · en / fr / ar</span>
+        <span class="chip">Tailwind CSS 4</span>
+      </div>
+      <div class="rule"></div>
+      <div class="title-meta">
+        <span>Mohamed Ouahmane</span>
+        <span class="sep" aria-hidden="true"></span>
+        <span>Frontend foundation · pages · design</span>
+        <span class="sep" aria-hidden="true"></span>
+        <span>About 15 minutes</span>
+      </div>
+    </div>
+    <template class="notes-tpl">
+      <p><strong>Timing: 20 seconds.</strong> Introduce the talk: your frontend work on AtlasMatch, the travel and community platform for Morocco during the FIFA World Cup 2030.</p>
+      <p>Say the order: context, authentication, API and security, architecture, languages, design system, discovery pages, a 3-minute demo, then challenges and next steps. The evaluator sees the app’s dark theme throughout, including the slide that shows the light-theme screenshot.</p>
+      <p>Navigation: arrow keys, click or swipe. Press <code>N</code> to toggle these speaker notes.</p>
+    </template>
+  </section>
+
+  <!-- 2 ---------------------------------------------------------------- -->
+  <section class="slide" data-title="Context and my role" data-time="0:40">
+    <div class="slide-inner">
+      <div class="grid2 wide-left">
+        <div>
+          <p class="eyebrow">01 · Context</p>
+          <h2>Pick a match or city.<br>Discover it. Plan. Connect.</h2>
+          <p class="lede">AtlasMatch guides visitors to Morocco during the FIFA World Cup 2030: choose a match or a host city, discover the city, plan the trip and connect with other fans.</p>
+          <div class="journey mt" aria-label="User journey">
+            <span class="journey-step hot">Pick a match or city</span>
+            <span class="journey-arrow">→</span>
+            <span class="journey-step">Discover it</span>
+            <span class="journey-arrow">→</span>
+            <span class="journey-step">Plan the trip</span>
+            <span class="journey-arrow">→</span>
+            <span class="journey-step">Connect with fans</span>
+          </div>
+          <div class="card green mt">
+            <div class="card-kicker"><span class="dot"></span>My scope on the frontend</div>
+            <ul class="list-tight">
+              <li><strong>Foundation:</strong> routing, layout, core services, guards, interceptors.</li>
+              <li><strong>Visual identity and design choices:</strong> tokens, typography, themes, shared components.</li>
+              <li><strong>Structure:</strong> features, core and shared code kept apart.</li>
+              <li><strong>i18n:</strong> English, French and Arabic, with RTL for Arabic.</li>
+              <li><strong>Pages:</strong> login, Google login, 2FA, account, cities, matches, catalog.</li>
+            </ul>
+          </div>
+        </div>
+        <figure class="shot wide">
+          <div class="ph">
+            <span class="ph-tag">Screenshot needed</span>
+            <strong>home.png</strong>
+            <span>Home page — journey entry · dark · English · 1440×900</span>
+          </div>
+          <img src="images/home.png" alt="AtlasMatch home page" loading="lazy" onerror="this.classList.add('missing')">
+          <figcaption>Home · journey entry</figcaption>
+        </figure>
+      </div>
+    </div>
+    <template class="notes-tpl">
+      <p><strong>Timing: 40 seconds.</strong> Explain the product in one breath: fans pick a match or city, discover it, plan the trip and connect with other fans.</p>
+      <p>Then state your role clearly. You built the frontend foundation: layout, routing, core services, guards and interceptors. You made the design decisions and visual identity, split the project into features, built the shared component library and set up Transloco with three languages.</p>
+      <p>You were also responsible for the login pages, Google login, the 2FA screens, the account page, cities, matches and the catalog. Keep the rest of the app (trips, community, admin, trips) out of your ownership claims unless asked.</p>
+      <p>Technical baseline from <code>frontend/package.json</code>: Angular 21, standalone components, signals, Tailwind CSS 4, Angular CDK and Material, Transloco 8, RxJS 7.</p>
+    </template>
+  </section>
+
+  <!-- 3 ---------------------------------------------------------------- -->
+  <section class="slide" data-title="Authentication: three ways in" data-time="1:15">
+    <div class="slide-inner">
+      <p class="eyebrow">02 · Authentication</p>
+      <h2>Three ways in. One server session.</h2>
+      <p class="lede">Email and password, Google sign-in, and two-factor verification when the user enables it. The browser never stores a login token.</p>
+
+      <div class="grid3 mt">
+        <div class="card">
+          <div class="icon-badge">01</div>
+          <h3>Email and password</h3>
+          <p>Validated on the frontend and backend. Field errors are translated; the form shows a busy state and disables inputs while submitting. Server errors map to clear messages.</p>
+        </div>
+        <div class="card">
+          <div class="icon-badge">02</div>
+          <h3>Google sign-in</h3>
+          <p>Google Identity Services returns an ID token. The backend verifies it. The button re-renders when the language or host width changes, and shows a message if Google fails to load.</p>
+        </div>
+        <div class="card">
+          <div class="icon-badge">03</div>
+          <h3>Two-factor authentication</h3>
+          <p>When 2FA is enabled, login returns <span class="code-chip">twoFactorRequired</span> and the app opens the verify page. The user enters a six-digit code from an authenticator app, or a recovery code.</p>
+        </div>
+      </div>
+
+      <div class="shots three mt">
+        <figure class="shot">
+          <div class="ph">
+            <span class="ph-tag">Screenshot needed</span>
+            <strong>login.png</strong>
+            <span>Login form · dark · English · 1440×900</span>
+          </div>
+          <img src="images/login.png" alt="Login page with email and password" loading="lazy" onerror="this.classList.add('missing')">
+          <figcaption>Login · email and password</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="ph">
+            <span class="ph-tag">Screenshot needed</span>
+            <strong>login-google.png</strong>
+            <span>Login with Google button loaded · dark · English · 1440×900</span>
+          </div>
+          <img src="images/login-google.png" alt="Login page with the Google sign-in button" loading="lazy" onerror="this.classList.add('missing')">
+          <figcaption>Login · Google sign-in</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="ph">
+            <span class="ph-tag">Screenshot needed</span>
+            <strong>login-2fa.png</strong>
+            <span>Two-factor verify page · dark · English · 1440×900</span>
+          </div>
+          <img src="images/login-2fa.png" alt="Two-factor verification page" loading="lazy" onerror="this.classList.add('missing')">
+          <figcaption>Login · 2FA verify</figcaption>
+        </figure>
+      </div>
+
+      <div class="card warn mt-sm">
+        <p><span class="sand"><strong>Session-based, not JWT.</strong></span> The browser holds an HTTP-only session cookie. Logout ends the server session. State-changing requests carry a CSRF token. The app stores no login token in JavaScript or <span class="code-chip">localStorage</span>.</p>
+      </div>
+    </div>
+    <template class="notes-tpl">
+      <p><strong>Timing: 1 minute 15 seconds.</strong> This is the first priority block.</p>
+      <p><strong>Email and password:</strong> <code>login.ts</code> uses a reactive form with required, email and not-blank validators. On submit it calls <code>authService.login()</code>. The server error handler translates backend error codes. The form disables while busy and re-enables on error.</p>
+      <p><strong>Google:</strong> <code>GoogleAuthButton</code> loads Google Identity Services, watches the host width with a <code>ResizeObserver</code> and re-renders when the locale changes. The credential output goes to <code>googleLogin()</code>, which sends the ID token to <code>/auth/google</code>. The backend verifies the token. Google sign-in needs <code>GOOGLE_CLIENT_ID</code> in the environment, as the README notes.</p>
+      <p><strong>2FA:</strong> the backend returns <code>{ twoFactorRequired: true }</code> from login or Google login. <code>completeAuthentication()</code> sends the user to <code>/2fa/verify</code> with the return URL. The verify page accepts a six-digit code or a recovery code, then loads the user and continues. Setup, QR code, recovery codes, lockout countdown and disable live in the account security section.</p>
+      <p><strong>Session, not JWT:</strong> the README explains the migration: sessions can be revoked instantly on logout or when an account is disabled, unlike stateless JWTs. Do not present JWT as current. Only a <code>wasLoggedIn</code> flag is kept in <code>localStorage</code>; it is not a credential and contains no secret.</p>
+      <p>Note: the 2FA verify page is in <code>features/auth/pages/2fa-verify</code>. The Google button has its own spec file.</p>
+    </template>
+  </section>
+
+  <!-- 4 ---------------------------------------------------------------- -->
+  <section class="slide" data-title="Startup auth states" data-time="1:15">
+    <div class="slide-inner">
+      <p class="eyebrow">03 · Startup and guards</p>
+      <h2>The app waits for the user.</h2>
+      <p class="lede">An explicit auth state machine: <span class="code-chip">initializing</span>, <span class="code-chip">authenticated</span>, <span class="code-chip">unauthenticated</span>, <span class="code-chip">unverified</span>.</p>
+
+      <div class="grid2 wide-left mt">
+        <div class="diagram" aria-label="Startup authentication state diagram">
+          <div class="flow">
+            <div class="frow">
+              <span class="fnode start">App starts</span>
+              <span class="farrow">→</span>
+              <span class="fnode"><span class="dot sand"></span>wasLoggedIn in localStorage?</span>
+            </div>
+
+            <div class="fbranch">
+              <span class="fbranch-label">No</span>
+              <div class="flow" style="flex:1">
+                <div class="frow">
+                  <span class="fnode">unauthenticated</span>
+                  <span class="farrow">→</span>
+                  <span class="fnode"><small>Login, register, public pages</small>App continues</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="fbranch">
+              <span class="fbranch-label">Yes</span>
+              <div class="flow" style="flex:1">
+                <div class="frow">
+                  <span class="fnode init"><span class="dot sand"></span>initializing</span>
+                  <span class="farrow">→</span>
+                  <span class="fnode"><small>Splash covers the screen</small>GET /users/me</span>
+                </div>
+                <div class="fbranch">
+                  <span class="fbranch-label">200</span>
+                  <span class="fnode ok"><span class="dot"></span>authenticated</span>
+                  <span class="fnote">currentUser is set</span>
+                </div>
+                <div class="fbranch">
+                  <span class="fbranch-label">401</span>
+                  <span class="fnode warn"><span class="dot red"></span>unauthenticated</span>
+                  <span class="fnote">session expired · login message</span>
+                </div>
+                <div class="fbranch">
+                  <span class="fbranch-label">Other</span>
+                  <div class="flow" style="flex:1">
+                    <div class="frow">
+                      <span class="fnode unverified"><span class="dot sand"></span>unverified</span>
+                      <span class="farrow">→</span>
+                      <span class="fnode"><small>Session check page</small>Retry · Sign in</span>
+                    </div>
+                    <span class="fnote">Network error or 5xx: the user is not signed out.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <figure class="shot">
+            <div class="ph">
+              <span class="ph-tag">Screenshot needed</span>
+              <strong>splash.png</strong>
+              <span>Splash screen while loading · dark · English · 1440×900</span>
+            </div>
+            <img src="images/splash.png" alt="Splash screen while the app loads the current user" loading="lazy" onerror="this.classList.add('missing')">
+            <figcaption>Splash · covers initializing</figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="ph">
+              <span class="ph-tag">Screenshot needed</span>
+              <strong>session-check.png</strong>
+              <span>Session check page · dark · English · 1440×900</span>
+            </div>
+            <img src="images/session-check.png" alt="Session check page with retry and sign-in actions" loading="lazy" onerror="this.classList.add('missing')">
+            <figcaption>Session check · unverified</figcaption>
+          </figure>
+          <div class="card compact">
+            <p>Guards subscribe to <span class="code-chip">ready$</span> and wait until the state leaves <span class="code-chip">initializing</span>. Protected routes never render before the user is known.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <template class="notes-tpl">
+      <p><strong>Timing: 1 minute 15 seconds.</strong> This diagram is the heart of the auth design. Walk it from top to bottom.</p>
+      <p><strong>Startup:</strong> <code>app.config.ts</code> registers <code>provideAppInitializer</code>. It calls <code>AuthService.init()</code> and loads the active translation file. <code>AuthService</code> reads the <code>wasLoggedIn</code> flag from <code>localStorage</code>. If the flag is false, the state becomes <code>unauthenticated</code> immediately, so public pages appear at once.</p>
+      <p><strong>If the flag is true:</strong> the state becomes <code>initializing</code> and the app calls <code>GET /users/me</code>. The <code>app-splash</code> component is fixed over the whole screen while the state is <code>initializing</code>. <code>AuthGate</code> also shows a skeleton on login/register pages during this state.</p>
+      <p><strong>Three outcomes:</strong> a 200 sets the user and the state becomes <code>authenticated</code>. A 401 clears the session with reason <code>SESSION_EXPIRED</code> and the login page shows “Your session has expired. Please sign in again.” Any other error, such as a network failure or a 500, sets <code>unverified</code>. The user is <em>not</em> logged out.</p>
+      <p><strong>Unverified:</strong> guards send the user to <code>/session-check</code> with the original URL. That page explains that the session could not be verified and offers Retry through <code>AuthRetryService</code>, or Sign in. This is the difference between “we do not know” and “you are signed out”.</p>
+      <p><strong>Guards:</strong> <code>authGuard</code> waits on <code>ready$</code> (the first state that is not <code>initializing</code>). If authenticated, it returns true. If not, it redirects to login with a return URL. If unverified, it redirects to session check. The return URL is sanitized by <code>safeReturnUrl</code> so it only accepts local paths.</p>
+      <p>Extra depth if asked: <code>AuthRetryService</code> exposes signals <code>retrying</code> and <code>retryFailed</code>; the retry button shows a spinner and keeps a clear failure message. <code>AuthGate</code> shows an “already signed in” card instead of the login form when a user is authenticated.</p>
+    </template>
+  </section>
+
+  <!-- 5 ---------------------------------------------------------------- -->
+  <section class="slide" data-title="Failure handling and access control" data-time="1:00">
+    <div class="slide-inner">
+      <p class="eyebrow">04 · Failures and access</p>
+      <h2>Never log out by accident.</h2>
+      <p class="lede">A session ends for one reason only: the server says the session is no longer valid. Everything else keeps the user signed in.</p>
+
+      <div class="grid2 mt">
+        <div class="stack">
+          <div class="card green">
+            <div class="card-kicker"><span class="dot"></span>Only this clears the session</div>
+            <h3>401 from a protected API endpoint</h3>
+            <p><span class="code-chip">authErrorInterceptor</span> calls <span class="code-chip">clearSession('SESSION_EXPIRED')</span>. Public endpoints, the logout request itself, and a <span class="code-chip">WRONG_PASSWORD</span> reply on an account form are excluded.</p>
+          </div>
+          <div class="card">
+            <div class="card-kicker"><span class="dot sand"></span>These do not log the user out</div>
+            <ul>
+              <li><strong>Network error or 5xx during startup</strong> → state <span class="code-chip">unverified</span> → session check page with Retry.</li>
+              <li><strong>Any non-401 API error</strong> → the error passes to the page; the user stays signed in.</li>
+              <li><strong>Wrong current password</strong> on change-email or change-password → field error, session stays.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-kicker"><span class="dot sand"></span>Clear messages</div>
+            <p>Logout reasons are stored and translated on the login page: <span class="code-chip">AUTH_REQUIRED</span>, <span class="code-chip">SESSION_EXPIRED</span>, <span class="code-chip">2FA_REQUIRED</span>, <span class="code-chip">SESSION_CHECK</span>.</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-kicker"><span class="dot"></span>Route guards</div>
+            <ul>
+              <li><strong><span class="code-chip">authGuard</span></strong> protects private routes such as trips, community and account.</li>
+              <li><strong><span class="code-chip">roleGuard</span></strong> checks the required roles from route data. It is used on the admin route with <span class="code-chip">roles: ['ADMIN']</span>.</li>
+              <li><strong>Unauthenticated</strong> → login with a return URL.</li>
+              <li><strong>Unverified</strong> → session check page.</li>
+              <li><strong>Wrong role</strong> → access denied page with the message “You do not have permission to access this page.” and a link back home.</li>
+            </ul>
+          </div>
+          <div class="card warn">
+            <div class="card-kicker"><span class="dot sand"></span>Why this matters</div>
+            <p>A fan in a stadium or on a train has an unstable connection. A failed request must not destroy a valid session. The app keeps the user signed in and only asks for a retry.</p>
+          </div>
+          <div class="card compact">
+            <p><strong>Testing note:</strong> the auth service has specs for session expiry, startup states and the “no secret in localStorage” rule. The role and session flows are also covered by the backend rules.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <template class="notes-tpl">
+      <p><strong>Timing: 1 minute.</strong> This slide answers a common evaluator question: what happens when the backend is down?</p>
+      <p><strong>Code path:</strong> <code>authErrorInterceptor</code> checks three things before clearing the session: the URL is an API URL, the error is a 401, and the request is not the logout route. It also ignores <code>WRONG_PASSWORD</code> errors and public endpoints. Only then does it call <code>auth.clearSession('SESSION_EXPIRED')</code>. Any other status, including 0 and 5xx, is re-thrown untouched.</p>
+      <p><strong>Startup path:</strong> <code>startupLoad()</code> handles a non-401 error by setting the state to <code>unverified</code>. That is a separate state from <code>unauthenticated</code>, so the guards do not send the user to login. They send the user to <code>/session-check</code>.</p>
+      <p><strong>Role guard:</strong> <code>roleGuard</code> reads <code>route.data['roles']</code>, reads the user roles from the auth signal, and navigates to the forbidden route when no role matches. The forbidden page shows the translated message and a “Go back to Home” link.</p>
+      <p><strong>Guest handling:</strong> login and register pages are wrapped by <code>AuthGate</code>, which shows “You are already signed in” when the state is authenticated. Do not claim <code>guestGuard</code> is wired into those routes; it exists as a guard file, but the current route table does not attach it to login/register.</p>
+    </template>
+  </section>
+
+  <!-- 6 ---------------------------------------------------------------- -->
+  <section class="slide" data-title="API client and CSRF" data-time="1:15">
+    <div class="slide-inner">
+      <p class="eyebrow">05 · API and security</p>
+      <h2>One API client. One CSRF path.</h2>
+      <p class="lede">Requests go through a small client and two interceptors. The active language and the CSRF token are added once, not on every page.</p>
+
+      <div class="diagram mt" aria-label="Path of a request through the API client">
+        <div class="pipeline">
+          <div class="pnode">
+            <div class="step">Step 1</div>
+            <strong>Feature or service</strong>
+            <span>Cities, matches, catalog, account. Endpoint comes from <span class="code-chip">API_CONFIG</span> which holds <span class="code-chip">/api/v1</span>.</span>
+          </div>
+          <div class="parrow">→</div>
+          <div class="pnode key">
+            <div class="step">Step 2</div>
+            <strong>ApiClient</strong>
+            <span>Adds the active language as <span class="code-chip">Accept-Language</span> and builds query parameters.</span>
+          </div>
+          <div class="parrow">→</div>
+          <div class="pnode">
+            <div class="step">Step 3</div>
+            <strong>Angular HttpClient</strong>
+            <span>The request enters the interceptor chain.</span>
+          </div>
+          <div class="parrow">→</div>
+          <div class="pnode">
+            <div class="step">Step 4</div>
+            <strong>authErrorInterceptor</strong>
+            <span>Watches for 401 on protected endpoints and clears the session.</span>
+          </div>
+          <div class="parrow">→</div>
+          <div class="pnode key">
+            <div class="step">Step 5</div>
+            <strong>crsfHeaderInterceptor</strong>
+            <span>For unsafe methods on API URLs: fetch <span class="code-chip">/auth/csrf</span>, attach <span class="code-chip">X-XSRF-TOKEN</span>.</span>
+          </div>
+          <div class="parrow">→</div>
+          <div class="pnode">
+            <div class="step">Step 6</div>
+            <strong>Backend /api/v1</strong>
+            <span>Validates the session cookie, CSRF token and language header.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2 mt">
+        <div class="card">
+          <div class="card-kicker"><span class="dot"></span>Language header</div>
+          <p><code>LanguageService</code> maps each locale to a locale with region: <span class="code-chip">en-US</span>, <span class="code-chip">fr-FR</span>, <span class="code-chip">ar-MA</span>. <code>ApiClient</code> reads it from a computed header object, so the next request always uses the current language.</p>
+          <div class="code-line">GET /api/v1/cities?page=0&amp;size=6<br><b>Accept-Language: ar-MA</b></div>
+        </div>
+        <div class="card green">
+          <div class="card-kicker"><span class="dot"></span>Why cookie sessions need CSRF</div>
+          <p>With a cookie-based session, the browser attaches the session cookie to requests automatically, including requests started by another site. A cross-site page cannot read the random CSRF token from our API because of the same-origin policy. Sending that token in a custom header proves the request came from our app.</p>
+          <p class="mt-sm">Safe methods (<span class="code-chip">GET</span>, <span class="code-chip">HEAD</span>, <span class="code-chip">OPTIONS</span>, <span class="code-chip">TRACE</span>) skip the token. <span class="code-chip">POST</span>, <span class="code-chip">PATCH</span> and <span class="code-chip">DELETE</span> get the header.</p>
+        </div>
+      </div>
+    </div>
+    <template class="notes-tpl">
+      <p><strong>Timing: 1 minute 15 seconds.</strong> Keep the pipeline on screen and explain the two interceptors.</p>
+      <p><strong>ApiClient:</strong> <code>core/api/client/api-client.service.ts</code> wraps <code>HttpClient</code> with <code>get</code>, <code>post</code>, <code>patch</code> and <code>delete</code>. It builds the query string from an object, skipping null and undefined values. It also injects <code>LanguageService</code> and creates an <code>Accept-Language</code> header from the current locale: <code>en-US</code>, <code>fr-FR</code> or <code>ar-MA</code>.</p>
+      <p><strong>Base path:</strong> <code>API_CONFIG</code> holds <code>BASE_URL</code> and the endpoint paths. Callers join them, and <code>ApiClient</code> adds the active language and query parameters.</p>
+      <p><strong>Interceptor order:</strong> <code>app.config.ts</code> registers <code>authErrorInterceptor</code> then <code>crsfHeaderInterceptor</code>. The CSRF interceptor ignores non-API URLs and safe methods. For a state-changing API request it calls <code>CsrfService.getCsrfToken()</code>, which does <code>GET /api/v1/auth/csrf</code>, maps the response to <code>token</code>, then clones the request with <code>X-XSRF-TOKEN</code>. The header name constant is <code>CSRF_HEADER_NAME</code> in <code>auth.models.ts</code>.</p>
+      <p><strong>Why CSRF:</strong> explain the browser cookie behaviour in simple words. The server sets an HTTP-only session cookie. The browser sends it on every request to the API, even if a third-party page starts the request. The CSRF token is a value the third-party page cannot read. The custom header is also not sent by a simple cross-site form. Together they protect state-changing requests such as login, logout, account changes and profile updates.</p>
+      <p><strong>Auth endpoints:</strong> some auth calls in <code>AuthService</code> use <code>HttpClient</code> directly instead of <code>ApiClient</code>, but they still go through the same global interceptors, so the CSRF header still applies. The language header is only on <code>ApiClient</code> requests.</p>
+    </template>
+  </section>
+
+  <!-- 7 ---------------------------------------------------------------- -->
+  <section class="slide" data-title="Project architecture" data-time="0:45">
+    <div class="slide-inner">
+      <p class="eyebrow">06 · Architecture</p>
+      <h2>Features, core and shared code kept apart.</h2>
+      <p class="lede">Route components are lazy-loaded. Core holds app-wide singletons. Shared holds reusable UI and helpers. Every feature owns its pages, components and models.</p>
+
+      <div class="grid2 wide-left mt" style="align-items:start">
+        <pre class="tree" aria-label="Project structure diagram"><b>frontend/src/app/</b>
+├─ <i>core/</i>                 app-wide singletons
+│  ├─ api/             <em>ApiClient</em>, API_CONFIG
+│  ├─ auth/            auth.service, csrf.service, models, utils
+│  ├─ guards/          auth, role, guest
+│  ├─ interceptors/    authError, csrfHeader
+│  ├─ services/        language, theme, navigation, notification
+│  ├─ layout/          navbar, footer, auth layout, splash
+│  └─ overlay/         CDK overlay helpers
+├─ <i>shared/</i>               reusable code
+│  ├─ components/      button, text-field, select, modal, toast, ...
+│  ├─ forms/           shared error messages
+│  ├─ validators/
+│  └─ errors/          server error handler
+├─ <i>features/</i>             lazy route features
+│  ├─ auth/            login, register, 2FA, Google button
+│  ├─ account/         profile, photo, preferences, security
+│  ├─ cities/          list, detail, cards, gallery
+│  ├─ matches/         list, detail, match card
+│  ├─ catalog/         hotels, restaurants, places, transport
+│  └─ home/ trips/ community/ admin/ explore/ legal/
+├─ <i>errors/</i>               forbidden, not-found
+└─ app.routes.ts       lazy loadComponent routes</pre>
+
+        <div class="stack">
+          <div class="card green">
+            <div class="card-kicker"><span class="dot"></span>core/</div>
+            <p>Services and infrastructure shared by the whole app: auth state, API client, guards, interceptors, language, theme, navigation and layout. One instance each, provided in root.</p>
+          </div>
+          <div class="card">
+            <div class="card-kicker"><span class="dot sand"></span>shared/</div>
+            <p>Reusable UI and helpers with no feature ownership. The same text field, button, modal, toast and empty/error message are used across auth, account and discovery pages.</p>
+          </div>
+          <div class="card">
+            <div class="card-kicker"><span class="dot sand"></span>features/</div>
+            <p>Each feature keeps its pages, local components, service and models. Routes load feature components with <code>loadComponent</code>, so each page is a separate chunk.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <template class="notes-tpl">
+      <p><strong>Timing: 45 seconds.</strong> Do not read every folder. Point out the three top-level areas and why they exist.</p>
+      <p><strong>Structure:</strong> <code>core/</code> contains app-wide singletons: auth, API, guards, interceptors, language, theme, navigation, notification, layout and overlay helpers. <code>shared/</code> contains reusable UI components, shared form error messages, validators, models and the server error handler. <code>features/</code> groups pages by product feature: auth, account, cities, matches, catalog, home, trips, community, admin, explore and legal. <code>errors/</code> has forbidden and not-found pages.</p>
+      <p><strong>Lazy loading:</strong> <code>app.routes.ts</code> uses <code>loadComponent</code> for feature pages. The catalog route serves hotels, places, restaurants and transport through route data <code>category</code>, so one component covers four pages without four copies.</p>
+      <p><strong>Why this split matters:</strong> another developer can work in one feature without editing core auth or shared UI. The team README assigns ownership by area, and this folder layout matches that split.</p>
+      <p>If asked about standalone components: there are no NgModules. Components import what they use directly, and root services use <code>providedIn: 'root'</code>.</p>
+    </template>
+  </section>
+
+  <!-- 8 ---------------------------------------------------------------- -->
+  <section class="slide" data-title="Internationalization and RTL" data-time="1:15">
+    <div class="slide-inner">
+      <div class="grid2 wide-left">
+        <div>
+          <p class="eyebrow">07 · Internationalization</p>
+          <h2>Three languages.<br>A layout that flips.</h2>
+          <p class="lede">Transloco handles the interface in English, French and Arabic. The backend receives the active language so catalog content comes back translated.</p>
+
+          <div class="stack mt">
+            <div class="card compact">
+              <div class="card-kicker"><span class="dot"></span>Transloco</div>
+              <p>Translation files live in <span class="code-chip">public/i18n/en.json</span>, <span class="code-chip">fr.json</span> and <span class="code-chip">ar.json</span>. The app loads the saved locale at startup and re-renders on language change. A custom title strategy translates page titles.</p>
+            </div>
+            <div class="card compact">
+              <div class="card-kicker"><span class="dot"></span>Direction and Arabic</div>
+              <p><span class="code-chip">LanguageService</span> sets <span class="code-chip">lang</span> and <span class="code-chip">dir</span> on the root element and saves the locale and direction preference. Arabic switches the display and body font to <strong>Cairo</strong>. Logical CSS properties mirror spacing and icons; letter-spacing is removed; emails and numbers stay LTR.</p>
+            </div>
+            <div class="card compact">
+              <div class="card-kicker"><span class="dot"></span>Translated API content</div>
+              <p><span class="code-chip">ApiClient</span> sends <span class="code-chip">Accept-Language</span> on every request. Requests built on the locale signal reload on change: matches, catalog, cities list and home upcoming matches.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <figure class="shot wide">
+            <div class="ph">
+              <span class="ph-tag">Screenshot needed</span>
+              <strong>rtl-arabic.png</strong>
+              <span>Arabic RTL page with Cairo font · dark · 1440×900</span>
+            </div>
+            <img src="images/rtl-arabic.png" alt="Arabic right-to-left page layout with Cairo font" loading="lazy" onerror="this.classList.add('missing')">
+            <figcaption>Arabic · RTL layout</figcaption>
+          </figure>
+          <div class="chips">
+            <span class="chip green"><strong>en-US</strong> English</span>
+            <span class="chip green"><strong>fr-FR</strong> Français</span>
+            <span class="chip green"><strong>ar-MA</strong> العربية · RTL</span>
+          </div>
+          <div class="card compact">
+            <p><strong>Direction preference:</strong> the account preferences let the user keep <span class="code-chip">auto</span> (follow language), force <span class="code-chip">ltr</span> or force <span class="code-chip">rtl</span>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <template class="notes-tpl">
+      <p><strong>Timing: 1 minute 15 seconds.</strong> Show the RTL screenshot on the right while you explain the mechanics.</p>
+      <p><strong>Transloco setup:</strong> <code>app.config.ts</code> registers <code>provideTransloco</code> with <code>availableLangs: ['en', 'fr', 'ar']</code>, default and fallback <code>en</code>, and <code>reRenderOnLangChange: true</code>. The loader is <code>TranslocoHttpLoader</code>. An app initializer loads the active language before the first render. <code>transloco.config.ts</code> points to <code>public/i18n/</code>.</p>
+      <p><strong>LanguageService:</strong> exposes a <code>locale</code> signal and a computed <code>dir</code>. Effects set <code>document.documentElement.lang</code> and <code>dir</code>, save <code>locale</code> and <code>atlasmatch-direction</code> in <code>localStorage</code>, and call <code>transloco.load(code)</code> before switching the active language. The three supported locales map to regions: <code>en-US</code>, <code>fr-FR</code>, <code>ar-MA</code>.</p>
+      <p><strong>RTL details from <code>styles.scss</code>:</strong> for <code>:root[lang="ar"]</code> and <code>[dir="rtl"]</code>, the display and body fonts become Cairo first. Letter-spacing and text-transform are reset. Inputs of type email, password and number keep LTR text direction. Components use logical properties such as <code>padding-inline-start</code> and <code>inset-inline-start</code>, and directional icons mirror in RTL. A scrollbar and switch also adapt.</p>
+      <p><strong>Translated content:</strong> catalog data is stored with translations in the backend. <code>ApiClient</code> adds <code>Accept-Language</code> from the current locale. On the frontend, <code>Matches</code>, <code>Catalog</code>, <code>CitiesService.cities</code> and <code>Home.upcoming</code> include <code>language.locale()</code> in their request triggers, so they fetch again after a language change. The challenge slide explains the bug this fixed: city data used to stay in the old language.</p>
+    </template>
+  </section>
+
+  <!-- 9 ---------------------------------------------------------------- -->
+  <section class="slide" data-title="Visual identity" data-time="1:00">
+    <div class="slide-inner">
+      <p class="eyebrow">08 · Design system</p>
+      <h2>Calm and trustworthy, with matchday energy.</h2>
+      <p class="lede">The visual identity combines Moroccan character (warm ivory, sandstone, Moroccan red) with football energy (green primary, dark stadium surfaces, strong display type).</p>
+
+      <div class="grid2 wide-left mt" style="align-items:start">
+        <div>
+          <div class="divider-label">Color tokens · dark theme values from styles.scss</div>
+          <div class="swatches">
+            <div class="swatch">
+              <div class="swatch-color" style="background:#040511"></div>
+              <div class="swatch-info"><strong>Stadium midnight</strong><span>#040511 · background</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background:#102d24"></div>
+              <div class="swatch-info"><strong>Atlas forest</strong><span>#102d24 · container</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background:#f7f5ef"></div>
+              <div class="swatch-info"><strong>Warm ivory</strong><span>#f7f5ef · light surface</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background:#d8c7a8"></div>
+              <div class="swatch-info"><strong>Sandstone</strong><span>#d8c7a8 · secondary</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background:#11d915"></div>
+              <div class="swatch-info"><strong>Pitch green</strong><span>#11d915 · dark primary</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background:#c1272d"></div>
+              <div class="swatch-info"><strong>Moroccan red</strong><span>#c1272d · brand accent</span></div>
+            </div>
+          </div>
+          <div class="card compact mt">
+            <p>Light-theme primary is <span class="code-chip">#366b0b</span>. Dark-theme background is <span class="code-chip">#040511</span>. Tokens are CSS custom properties feeding Tailwind CSS 4 and Angular Material.</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="divider-label">Typography</div>
+          <div class="card compact">
+            <div class="type-row">
+              <span class="sample sample-display">Beyond the game.</span>
+              <span class="meta">Space Grotesk<br>display</span>
+            </div>
+            <div class="type-row">
+              <span class="sample sample-body">Discover cities and plan your matchdays.</span>
+              <span class="meta">Inter<br>body</span>
+            </div>
+            <div class="type-row">
+              <span class="sample sample-arabic" lang="ar" dir="rtl">اكتشف المدن</span>
+              <span class="meta">Cairo<br>Arabic</span>
+            </div>
+            <div class="type-row">
+              <span class="sample sample-mono">Accept-Language: ar-MA</span>
+              <span class="meta">Red Hat Mono<br>code / labels</span>
+            </div>
+          </div>
+
+          <div class="shots two mt">
+            <figure class="shot">
+              <div class="ph">
+                <span class="ph-tag">Screenshot needed</span>
+                <strong>theme-dark.png</strong>
+                <span>Same page in dark theme · English · 1440×900</span>
+              </div>
+              <img src="images/theme-dark.png" alt="AtlasMatch in dark theme" loading="lazy" onerror="this.classList.add('missing')">
+              <figcaption>Dark theme</figcaption>
+            </figure>
+            <figure class="shot">
+              <div class="ph">
+                <span class="ph-tag">Screenshot needed</span>
+                <strong>theme-light.png</strong>
+                <span>Same page in light theme · English · 1440×900</span>
+              </div>
+              <img src="images/theme-light.png" alt="AtlasMatch in light theme" loading="lazy" onerror="this.classList.add('missing')">
+              <figcaption>Light theme · shown inside the dark deck</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+    <template class="notes-tpl">
+      <p><strong>Timing: 1 minute.</strong> The deck uses the app’s dark theme. The light-theme screenshot is the only light surface on screen, and it sits inside the dark slide on purpose.</p>
+      <p><strong>Where the values come from:</strong> I read the real tokens from <code>frontend/src/styles.scss</code>, not the fallback palette in the brief. Dark theme: background and surface <code>#040511</code> (stadium midnight), surface containers from <code>#080b18</code> to <code>#273730</code>, primary <code>#11d915</code> with on-primary <code>#042917</code>, primary container <code>#102d24</code>, text <code>#f2f4f0</code>, muted <code>#b5c2ba</code>, outline variant <code>#2c3b34</code>, sandstone secondary <code>#d8c7a8</code>, Moroccan red <code>#c1272d</code>. Light theme: background <code>#f7f5ef</code>, primary <code>#366b0b</code>, text <code>#101a14</code>.</p>
+      <p><strong>Fonts from the theme file:</strong> display is Space Grotesk, body is Inter, Arabic is Cairo with Inter fallback, mono is Red Hat Mono. These are not DM Sans or Barlow Condensed. The presentation uses local font stacks for the same names and falls back to system fonts when the fonts are not installed.</p>
+      <p><strong>Design intent:</strong> calm and trustworthy with matchday energy; Moroccan character through warm ivory, sandstone and red; football character through the green primary and dark stadium surfaces. The palette and typography are defined once as CSS custom properties, then mapped into Tailwind’s <code>@theme</code> and Angular Material’s system tokens. Angular Material buttons, form fields and checkboxes are overridden to match the same tokens.</p>
+      <p><strong>Radius and motion:</strong> tokens include radii from 6px to 24px and a 120ms state transition duration. Reduced-motion rules are present for spinners and switches.</p>
+    </template>
+  </section>
+
+  <!-- 10 --------------------------------------------------------------- -->
+  <section class="slide" data-title="Responsive, themes and shared components" data-time="1:00">
+    <div class="slide-inner">
+      <p class="eyebrow">09 · Design system in use</p>
+      <h2>Desktop, tablet, mobile.<br>Light and dark. One component library.</h2>
+
+      <div class="grid2 wide-left mt" style="align-items:start">
+        <div class="stack">
+          <div class="card green">
+            <div class="card-kicker"><span class="dot"></span>Themes</div>
+            <p><span class="code-chip">ThemeService</span> sets <span class="code-chip">data-theme</span> and the <span class="code-chip">dark</span> class on the root element and saves the choice on the device. The default is dark. The preference lives in account preferences and in the navbar toggle.</p>
+          </div>
+          <div class="card">
+            <div class="card-kicker"><span class="dot sand"></span>Responsiveness</div>
+            <p>Layouts adapt across desktop, tablet and mobile with Tailwind breakpoints and fluid SCSS. On small screens, touch targets grow to at least 48px. The navbar collapses to a mobile menu, grids stack, and dialogs become bottom sheets.</p>
+          </div>
+          <div class="card">
+            <div class="card-kicker"><span class="dot sand"></span>Shared components</div>
+            <p>Button, text field, select, dropdown, modal, confirm dialog, toast, badge, avatar, progress bar, language switcher, theme toggle, empty message, error message and placeholder. Used by auth, account, cities, matches and catalog pages.</p>
+          </div>
+          <div class="card compact warn">
+            <p><strong>Accessibility details:</strong> focus-visible outlines use the primary token, dialogs trap focus with the CDK, error text is connected to fields, and SVG icons are marked <span class="code-chip">aria-hidden</span>.</p>
+          </div>
+        </div>
+
+        <div class="shots two">
+          <figure class="shot">
+            <div class="ph">
+              <span class="ph-tag">Screenshot needed</span>
+              <strong>responsive-desktop.png</strong>
+              <span>Desktop page · dark · English · 1440×900</span>
+            </div>
+            <img src="images/responsive-desktop.png" alt="Desktop layout of AtlasMatch" loading="lazy" onerror="this.classList.add('missing')">
+            <figcaption>Desktop · 1440 px</figcaption>
+          </figure>
+          <figure class="shot contain">
+            <div class="ph">
+              <span class="ph-tag">Screenshot needed</span>
+              <strong>responsive-mobile.png</strong>
+              <span>Mobile page · dark · English · 390×844</span>
+            </div>
+            <img src="images/responsive-mobile.png" alt="Mobile layout of AtlasMatch" loading="lazy" onerror="this.classList.add('missing')">
+            <figcaption>Mobile · 390 px</figcaption>
+          </figure>
+          <figure class="shot" style="grid-column:1 / -1">
+            <div class="ph">
+              <span class="ph-tag">Screenshot needed</span>
+              <strong>components.png</strong>
+              <span>Shared components in use · dark · English · 1440×900</span>
+            </div>
+            <img src="images/components.png" alt="Shared component library in use" loading="lazy" onerror="this.classList.add('missing')">
+            <figcaption>Shared components in use</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+    <template class="notes-tpl">
+      <p><strong>Timing: 1 minute.</strong> This slide shows the design system in practice: themes, screen sizes and the reusable parts.</p>
+      <p><strong>Themes:</strong> <code>ThemeService</code> reads <code>atlasmatch-theme</code> from <code>localStorage</code>; anything other than <code>light</code> defaults to dark. It applies <code>data-theme</code> and toggles the <code>dark</code> class on <code>document.documentElement</code>. The whole palette is defined twice in <code>styles.scss</code>, once for light and once for dark. Components use semantic tokens, so they change theme without per-page styles.</p>
+      <p><strong>Responsive:</strong> the README’s browser test covered 375, 768 and 1280 px. The layout uses Tailwind breakpoints such as <code>sm</code>, <code>md</code> and <code>lg</code> and custom fluid padding. The mobile rule raises buttons and role-button links to a minimum height of 48px under 768px. The navbar uses <code>BreakpointObserver</code> at 1024px to switch between desktop and mobile navigation. The auth layout hides the stadium aside on small screens.</p>
+      <p><strong>Shared components:</strong> list a few, not all: <code>text-field</code> with password toggle and error messages, <code>select</code>, <code>dropdown</code> with keyboard navigation, <code>modal</code> on CDK Overlay with focus trap, <code>confirm-dialogue</code> with optional typed confirmation, <code>toast</code>, <code>badge</code>, <code>avatar</code>, <code>progress-bar</code>, <code>language-switcher</code>, <code>theme-toggle</code>, <code>empty-message</code> and <code>error-message</code>.</p>
+      <p><strong>For the screenshot:</strong> <code>components.png</code> can be a prepared showcase or a real page that shows several shared parts at once. The audit notes recommend preparing this for the evaluator. See <code>images/README.md</code>.</p>
+    </template>
+  </section>
+
+  <!-- 11 --------------------------------------------------------------- -->
+  <section class="slide" data-title="Cities, matches and the catalog" data-time="1:00">
+    <div class="slide-inner">
+      <p class="eyebrow">10 · Discovery features</p>
+      <h2>Cities, matches and the catalog.</h2>
+      <p class="lede">Every list keeps its filters in the URL and shows loading, empty and error states. Every failure has a retry or a clear message.</p>
+
+      <div class="grid3 mt">
+        <div class="card">
+          <div class="card-kicker"><span class="dot"></span>Cities</div>
+          <h3>List and detail</h3>
+          <p>City cards with pagination. The detail page loads the city plus matches, places, hotels, restaurants and transport in parallel. It has a photo gallery, location filters and Google Maps links for locations.</p>
+        </div>
+        <div class="card">
+          <div class="card-kicker"><span class="dot"></span>Matches</div>
+          <h3>List and match page</h3>
+          <p>Filters for city and date range, kept in the URL; page sorted by kickoff time. The match page shows the venue, a link to the city guide, other matches in the city, goals and line-ups when present. A 404 shows a not-found state.</p>
+        </div>
+        <div class="card">
+          <div class="card-kicker"><span class="dot"></span>Catalog</div>
+          <h3>Hotels, restaurants, places, transport</h3>
+          <p>One component serves all four categories. Filters by city and type, allowed sort options, pagination, and restaurant name search with a 300 ms debounce. Invalid URL filters fall back to defaults.</p>
+        </div>
+      </div>
+
+      <div class="shots five mt">
+        <figure class="shot">
+          <div class="ph">
+            <span class="ph-tag">Screenshot needed</span>
+            <strong>cities.png</strong>
+            <span>Cities list · dark · English · 1440×900</span>
+          </div>
+          <img src="images/cities.png" alt="Cities list page" loading="lazy" onerror="this.classList.add('missing')">
+          <figcaption>Cities</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="ph">
+            <span class="ph-tag">Screenshot needed</span>
+            <strong>city-detail.png</strong>
+            <span>City detail · dark · English · 1440×900</span>
+          </div>
+          <img src="images/city-detail.png" alt="City detail page" loading="lazy" onerror="this.classList.add('missing')">
+          <figcaption>City detail</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="ph">
+            <span class="ph-tag">Screenshot needed</span>
+            <strong>matches.png</strong>
+            <span>Matches list · dark · English · 1440×900</span>
+          </div>
+          <img src="images/matches.png" alt="Matches list page" loading="lazy" onerror="this.classList.add('missing')">
+          <figcaption>Matches</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="ph">
+            <span class="ph-tag">Screenshot needed</span>
+            <strong>match-detail.png</strong>
+            <span>Match detail · dark · English · 1440×900</span>
+          </div>
+          <img src="images/match-detail.png" alt="Match detail page" loading="lazy" onerror="this.classList.add('missing')">
+          <figcaption>Match detail</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="ph">
+            <span class="ph-tag">Screenshot needed</span>
+            <strong>catalog.png</strong>
+            <span>Catalog (restaurants or hotels) · dark · English · 1440×900</span>
+          </div>
+          <img src="images/catalog.png" alt="Catalog page with filters" loading="lazy" onerror="this.classList.add('missing')">
+          <figcaption>Catalog</figcaption>
+        </figure>
+      </div>
+
+      <div class="chips mt">
+        <span class="chip green">Loading skeletons</span>
+        <span class="chip green">Empty states</span>
+        <span class="chip green">Error message + retry</span>
+        <span class="chip">Filters in URL</span>
+        <span class="chip">Pagination</span>
+      </div>
+    </div>
+    <template class="notes-tpl">
+      <p><strong>Timing: 1 minute.</strong> The three cards are the feature summary; the demo shows them live.</p>
+      <p><strong>Cities:</strong> <code>CitiesService</code> loads a paginated list and clears a small page cache on reload. It also reloads when <code>language.locale()</code> changes. The city detail component uses <code>forkJoin</code> to load the city detail, matches, places, hotels, restaurants and transport together. If one child list fails, it degrades to an empty list instead of breaking the whole page. It filters out completed, cancelled and past matches and shows up to three. Locations are built from the city stadium, places, transport, hotels and restaurants with coordinates, then filtered by category. Google Maps links use the shared helper.</p>
+      <p><strong>Matches:</strong> <code>Matches</code> reads city, dateFrom, dateTo and page from query parameters and writes filter changes back to the URL. It checks an invalid date range and shows a translated validation message. <code>MatchesService</code> calls <code>ApiClient</code>. The match detail handles loading, success, notFound for 404 and a general error, plus venue and other-matches states with their own retries. It also sets a translated browser title using the team names.</p>
+      <p><strong>Catalog:</strong> <code>Catalog</code> is one component with route data <code>category</code> for hotels, places, restaurants and transport. The URL query parameters hold cityId, type, search, sort and page. Each category has its own allowed type values and sort options, matching the backend whitelist. Restaurant search is debounced by 300 ms. It uses <code>switchMap</code> so an old response cannot overwrite a newer filter, and <code>catchError</code> to show the error state with retry.</p>
+      <p><strong>States:</strong> lists use skeleton placeholders while loading, an <code>EmptyMessage</code> when no entries match, and an <code>ErrorMessage</code> with a retry button when the request fails. The city detail and match detail have their own loading, not-found and error states. You can show the error state in the demo with DevTools offline mode or a blocked request.</p>
+      <p><strong>Restaurant route:</strong> the old restaurants page component still exists in <code>features/explore/restaurants</code>, but the route table sends <code>/restaurants</code> to the shared <code>Catalog</code> component with <code>category: 'restaurants'</code>. That is why <code>catalog.png</code> is the right screenshot for restaurants, hotels, places and transport.</p>
+    </template>
+  </section>
+
+  <!-- 12 --------------------------------------------------------------- -->
+  <section class="slide" data-title="Account page and dialogs" data-time="0:45">
+    <div class="slide-inner">
+      <p class="eyebrow">11 · Account</p>
+      <h2>One account page.<br>Actions open in dialogs.</h2>
+
+      <div class="grid2 wide-left mt" style="align-items:start">
+        <div class="stack">
+          <div class="grid3">
+            <div class="card compact">
+              <div class="card-kicker"><span class="dot"></span>Profile</div>
+              <p>Display name update. The save button stays disabled until there is a real change.</p>
+            </div>
+            <div class="card compact">
+              <div class="card-kicker"><span class="dot"></span>Photo</div>
+              <p>Avatar upload as JPEG or PNG, up to 5 MiB, with an upload progress bar; remove asks first.</p>
+            </div>
+            <div class="card compact">
+              <div class="card-kicker"><span class="dot"></span>Preferences</div>
+              <p>Theme, language and direction preference saved on the device.</p>
+            </div>
+          </div>
+          <div class="card green">
+            <div class="card-kicker"><span class="dot"></span>Security and deletion</div>
+            <ul class="list-tight">
+              <li><strong>Change email</strong> and <strong>change password</strong> open in modal dialogs over the page.</li>
+              <li><strong>Two-factor setup</strong> is inline in the security section: QR code, manual secret, six-digit confirmation, recovery codes, lockout countdown, disable flow.</li>
+              <li>Accounts that only use Google see that email and password are managed by Google; they can still manage 2FA.</li>
+              <li><strong>Delete account</strong> opens in a danger-styled dialog and asks for the current password.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-kicker"><span class="dot sand"></span>Dialog behaviour</div>
+            <p>The shared <span class="code-chip">app-modal</span> uses Angular CDK Overlay: focus trap, Escape and backdrop close, blocked page scroll, and a bottom-sheet position on screens up to 640px. <span class="code-chip">ConfirmDialogue</span> handles confirmations such as avatar removal.</p>
+          </div>
+        </div>
+
+        <div class="shots stack">
+          <figure class="shot wide">
+            <div class="ph">
+              <span class="ph-tag">Screenshot needed</span>
+              <strong>account.png</strong>
+              <span>Account page · dark · English · 1440×900</span>
+            </div>
+            <img src="images/account.png" alt="Account settings page" loading="lazy" onerror="this.classList.add('missing')">
+            <figcaption>Account page</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <div class="ph">
+              <span class="ph-tag">Screenshot needed</span>
+              <strong>account-dialog.png</strong>
+              <span>Change-email dialog open over account · dark · English · 1440×900</span>
+            </div>
+            <img src="images/account-dialog.png" alt="Account dialog open over the account page" loading="lazy" onerror="this.classList.add('missing')">
+            <figcaption>Account action in a dialog</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+    <template class="notes-tpl">
+      <p><strong>Timing: 45 seconds.</strong> Keep it short; the demo opens a dialog.</p>
+      <p><strong>Page sections:</strong> profile, photo, preferences, security and delete. The routes are separate URLs (<code>/account/profile</code>, <code>/account/photo</code>, etc.) that render the same <code>Account</code> component with a different <code>section</code> route data value. A sidebar builds the navigation. An admin link appears for admins.</p>
+      <p><strong>Profile:</strong> <code>PATCH /users/me</code> with display name validation. The form disables during submit and shows translated server errors. After success it reloads the current user and shows a toast. <code>canDeactivate</code> blocks leaving if the 2FA recovery screen has not been acknowledged.</p>
+      <p><strong>Photo:</strong> accepts only <code>image/jpeg</code> and <code>image/png</code> up to 5 MiB on the client; the backend checks too. Upload reports progress events, so the shared progress bar shows the percentage. Removing the avatar opens <code>ConfirmDialogue</code> and calls the API on confirm.</p>
+      <p><strong>Dialogs:</strong> <code>openModal('CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT')</code> sets a signal, and the template renders <code>app-modal</code> with the matching form component. The modal creates an Angular CDK overlay with a backdrop blur, a focus trap and Escape handling. On compact screens it positions at the bottom. The forms emit <code>cancel</code> to close the dialog. Changing email reloads the user and closes. The 2FA component handles setup, QR generation with <code>qrcode-generator</code>, recovery codes downloaded or copied, and a 300-second lockout countdown after locked responses.</p>
+    </template>
+  </section>
+
+  <!-- 13 --------------------------------------------------------------- -->
+  <section class="slide" data-title="Demo plan" data-time="3:00">
+    <div class="slide-inner">
+      <div class="grid2 wide-left" style="align-items:start">
+        <div>
+          <p class="eyebrow">12 · Demo</p>
+          <h2>Live demo · 3 minutes.</h2>
+          <p class="lede">A focused route: log in, pass 2FA, find a match through a city, browse the catalog, change a setting, flip the language.</p>
+
+          <div class="timeline mt">
+            <div class="tstep">
+              <span class="t">0:00–0:35</span>
+              <div><strong>Sign in and sign out</strong><span>Email and password, then logout. Point out the Google button. If Google is configured, use it for the login instead.</span></div>
+            </div>
+            <div class="tstep">
+              <span class="t">0:35–1:05</span>
+              <div><strong>Two-factor login</strong><span>Sign in with an account that has 2FA enabled. Show the six-digit verify page and finish login.</span></div>
+            </div>
+            <div class="tstep">
+              <span class="t">1:05–1:40</span>
+              <div><strong>Cities → city detail → matches → match detail</strong><span>Pick a host city, show its sections, open a match from the city, then the match page with venue and other matches.</span></div>
+            </div>
+            <div class="tstep">
+              <span class="t">1:40–2:10</span>
+              <div><strong>Catalog and states</strong><span>Open restaurants, filter by city and cuisine, search by name. Show an empty or error state (DevTools offline/blocked request) and retry.</span></div>
+            </div>
+            <div class="tstep">
+              <span class="t">2:10–2:35</span>
+              <div><strong>Account dialog, theme, Arabic</strong><span>Open change-email dialog, close it. Toggle the light theme. Switch to Arabic and show the RTL layout with Cairo.</span></div>
+            </div>
+            <div class="tstep">
+              <span class="t">2:35–3:00</span>
+              <div><strong>French and back</strong><span>Switch to French, show translated catalog content, return to English and restore the dark theme.</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card green">
+            <div class="card-kicker"><span class="dot"></span>Before the demo</div>
+            <ul class="list-tight">
+              <li>Start the stack with <code>make</code> and open <code>https://localhost:4200</code>; accept the local certificate once.</li>
+              <li>Have a test account with 2FA enabled and an authenticator app ready, plus recovery codes.</li>
+              <li>Set <code>GOOGLE_CLIENT_ID</code> if you want Google sign-in in the demo.</li>
+              <li>Know which city has scheduled sample matches. The 12 fixtures are sample data; FIFA has not published the 2030 schedule.</li>
+            </ul>
+          </div>
+          <div class="card warn">
+            <div class="card-kicker"><span class="dot sand"></span>If something fails</div>
+            <p>If the network drops, show the session check and retry instead of hiding it. If Google is not configured, say so and continue with email login. Keep the demo on your own pages: cities, matches, catalog, account, auth.</p>
+          </div>
+          <div class="card compact">
+            <p><strong>Restore after the demo:</strong> dark theme, English, logged out, normal network conditions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <template class="notes-tpl">
+      <p><strong>Timing: 3 minutes.</strong> Rehearse with a timer. Keep to the six blocks.</p>
+      <ul>
+        <li><strong>0:00–0:35:</strong> Show the login page. Log in with the email account and point out validation and the loading state. Sign out from the profile menu. Mention the Google button; if <code>GOOGLE_CLIENT_ID</code> is set, do a Google login here instead.</li>
+        <li><strong>0:35–1:05:</strong> Log in with the 2FA account. The app goes to <code>/2fa/verify</code>. Enter the current code, land on the requested page. Do not spend time setting up 2FA here; it is already enabled.</li>
+        <li><strong>1:05–1:40:</strong> Cities list to a city detail. Scroll through the city sections: stadium, matches, hotels, restaurants, transport, places, photo gallery. Open the matches filtered to that city. Open one match to show the match page, venue, city guide link and other matches.</li>
+        <li><strong>1:40–2:10:</strong> Open restaurants. Use the cuisine/city filters and type in the name search. For the error state, open DevTools, switch Network to Offline, change a filter or press Retry, and show the error message with Retry. Go back online and retry. If short on time, show the empty state by typing a name with no results.</li>
+        <li><strong>2:10–2:35:</strong> Account → security. Open the change-email dialog, point out focus and Escape/backdrop close, then cancel. Use the navbar theme toggle to show the light theme. Switch to Arabic and show the RTL layout flipping and Cairo font. Switch back to English and dark.</li>
+        <li><strong>2:35–3:00:</strong> Switch to French on the catalog page and show that the server content changes. Return to English. Stop on the catalog or home page for questions.</li>
+      </ul>
+      <p><strong>Preparation:</strong> <code>make</code> starts PostgreSQL, backend, frontend and Caddy. Google sign-in needs <code>GOOGLE_CLIENT_ID</code>. 2FA needs <code>APP_2FA_ENCRYPTION_KEY</code>, which <code>make</code> creates. Do not run <code>make clean</code> before the demo: it deletes the database volume.</p>
+    </template>
+  </section>
+
+  <!-- 14 --------------------------------------------------------------- -->
+  <section class="slide" data-title="Challenges and lessons" data-time="1:00">
+    <div class="slide-inner">
+      <p class="eyebrow">13 · Reflection</p>
+      <h2>What was hard, and what I learned.</h2>
+
+      <div class="grid3 mt">
+        <div class="card">
+          <div class="icon-badge">01</div>
+          <h3>Sessions, not tokens</h3>
+          <p><strong class="sand">Challenge:</strong> the first frontend stored login tokens in the browser. Moving to server sessions meant startup, expiry and guards had to work together. A network error must not look like a logout.</p>
+          <p class="mt-sm"><strong class="sand">Solution:</strong> an explicit auth state machine and one error interceptor that only clears the session on a protected 401.</p>
+        </div>
+        <div class="card">
+          <div class="icon-badge">02</div>
+          <h3>Language stayed stale</h3>
+          <p><strong class="sand">Challenge:</strong> city data stayed in the old language after a language change, and translated text had to reach the backend.</p>
+          <p class="mt-sm"><strong class="sand">Solution:</strong> requests depend on the locale signal and reload on change; the API client sends <span class="code-chip">Accept-Language</span>; RTL uses Cairo and logical CSS.</p>
+        </div>
+        <div class="card">
+          <div class="icon-badge">03</div>
+          <h3>Overlays and dialogs</h3>
+          <p><strong class="sand">Challenge:</strong> the custom backdrop did not size correctly on medium screens.</p>
+          <p class="mt-sm"><strong class="sand">Solution:</strong> Angular CDK Overlay handles position, scroll blocking, Escape and focus trap. Dialogs become bottom sheets on small screens.</p>
+        </div>
+      </div>
+
+      <div class="card green mt">
+        <div class="card-kicker"><span class="dot"></span>Lessons I carry forward</div>
+        <div class="chips">
+          <span class="chip green">Make auth states explicit</span>
+          <span class="chip green">Centralize HTTP concerns</span>
+          <span class="chip green">Define tokens before pages</span>
+          <span class="chip green">Build shared parts once</span>
+          <span class="chip green">Design for RTL from the start</span>
+          <span class="chip green">Test the unhappy path</span>
+        </div>
+      </div>
+    </div>
+    <template class="notes-tpl">
+      <p><strong>Timing: 1 minute.</strong> Pick the session story first because it is the most technical, then one design story.</p>
+      <p><strong>Sessions:</strong> the README records the decision: the frontend first stored login tokens in the browser; it moved to server sessions with interceptors and guards that react when a session ends. The backend migration commits also show the move from JWT to session-based authentication. Explain the split between “session expired” (401) and “server unreachable” (unverified). That split is why an unstable connection does not log a fan out.</p>
+      <p><strong>Language:</strong> the README lists the bug: city data stayed in the old language after language change. The fix is that fetch triggers include the locale signal and <code>ApiClient</code> sends <code>Accept-Language</code>. The challenge was deciding which requests must refetch and making the URL and store stay consistent while the UI re-renders. For RTL, using logical CSS properties from the start avoided most manual mirroring.</p>
+      <p><strong>Overlays:</strong> the README lists the dialog bug: the custom backdrop did not size correctly on medium screens. Moving to Angular CDK Overlay solved positioning, scroll blocking and dismissal. The shared modal also adds blur, focus trap and compact-screen placement.</p>
+    </template>
+  </section>
+
+  <!-- 15 --------------------------------------------------------------- -->
+  <section class="slide" data-title="Next steps and close" data-time="0:30">
+    <div class="slide-inner">
+      <p class="eyebrow">14 · Next steps</p>
+      <h2>Where the frontend goes next.</h2>
+
+      <div class="grid2 wide-left mt" style="align-items:start">
+        <div class="stack">
+          <div class="card">
+            <div class="card-kicker"><span class="dot"></span>Next steps</div>
+            <ul class="list-tight">
+              <li><strong>Enable SSR</strong> (server-side rendering) for a faster first load and better search indexing.</li>
+              <li><strong>Add accessibility</strong>: a full keyboard and screen-reader pass on each page, with automated checks.</li>
+              <li><strong>End-to-end tests</strong> for login, 2FA verify, catalog filters and language switch.</li>
+              <li><strong>Design-system showcase page</strong> so every shared component is visible in one place for evaluation.</li>
+              <li><strong>Keep expanding shared components</strong> as trips and community pages grow.</li>
+            </ul>
+          </div>
+          <div class="card green">
+            <div class="card-kicker"><span class="dot"></span>What I would keep</div>
+            <p>The state machine for auth, the single API path with interceptors, the token layer, and the split between core, shared and features. They made the team’s parallel work much easier to merge.</p>
+          </div>
+          <div class="card warn">
+            <div class="card-kicker"><span class="dot sand"></span>What I would change</div>
+            <p>Have a more energetic UI with an eye-catching identity. The current design is calm and consistent. The next version should feel louder, like matchday, and be easy to remember at first sight.</p>
+          </div>
+        </div>
+
+        <div class="stack" style="justify-content:center">
+          <div class="card" style="padding:26px">
+            <p class="eyebrow" style="margin-bottom:8px">Thank you</p>
+            <h2 style="margin-bottom:12px">Questions?</h2>
+            <p class="lede">AtlasMatch · Frontend foundation, authentication, design system and discovery.</p>
+            <div class="rule"></div>
+            <p class="small">Screenshots are inserted in <span class="mono">presentation/images/</span>. A labelled placeholder appears when a file is missing. Speaker notes: press <kbd>N</kbd>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <template class="notes-tpl">
+      <p><strong>Timing: 30 seconds.</strong> End with the next steps and invite questions.</p>
+      <p><strong>Next steps:</strong> enable SSR. The app currently builds a browser bundle only; <code>angular.json</code> has no server target and <code>@angular/ssr</code> is not installed. Add accessibility: the app already has ARIA labels, field error wiring, focus-visible outlines, a CDK focus trap in dialogs and reduced-motion rules, but it needs a full keyboard and screen-reader pass with automated checks. Then automate the auth and catalog flows with end-to-end tests; prepare a design-system showcase page, which the project audit recommends for the evaluator; keep moving repeated UI into shared components as trips and community grow.</p>
+      <p><strong>What I would change:</strong> have a more energetic UI with an eye-catching identity. The current design is calm and consistent. For a World Cup product I would make it louder and closer to matchday, with bolder type, stronger motion and more expressive imagery. This is a design direction for the next version, not a current feature.</p>
+      <p><strong>Closing line:</strong> “The strongest parts of this work are the explicit auth state machine, the single API path with interceptors, the language and RTL layer, and the design tokens that keep every page consistent.”</p>
+      <p>After questions, stop the dev server only if asked. Press <code>N</code> if you need to check any speaker notes during questions.</p>
+    </template>
+  </section>
+
+</main>
+
+<footer class="bottombar">
+  <span class="hint">← → navigate · click / swipe · N speaker notes</span>
+  <span id="timeChip" class="time-chip">0:20</span>
+</footer>
+
+<aside id="notes" class="notes" aria-hidden="true" aria-label="Speaker notes">
+  <div class="notes-head">
+    <span class="nlabel">Speaker notes</span>
+    <strong id="notesTitle">Title</strong>
+    <span id="notesTime" class="ntime">Suggested 0:20</span>
+    <button id="notesClose" class="notes-close interactive" type="button" aria-label="Close speaker notes">×</button>
+  </div>
+  <div id="notesBody" class="notes-body"></div>
+</aside>
+
+<div id="lightbox" class="lightbox interactive" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Image preview">
+  <button id="lightboxClose" class="lightbox-close" type="button">× Close</button>
+  <figure class="lightbox-figure">
+    <img id="lightboxImg" alt="">
+    <figcaption id="lightboxCaption" class="lightbox-caption"></figcaption>
+  </figure>
+  <span class="lightbox-hint">Click anywhere or press Esc to close</span>
+</div>
+
+<script>
+  (function () {
+    'use strict';
+
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+    var total = slides.length;
+    var current = 0;
+
+    var progressBar = document.getElementById('progressBar');
+    var counter = document.getElementById('counter');
+    var timeChip = document.getElementById('timeChip');
+    var notes = document.getElementById('notes');
+    var notesBtn = document.getElementById('notesBtn');
+    var notesClose = document.getElementById('notesClose');
+    var notesTitle = document.getElementById('notesTitle');
+    var notesTime = document.getElementById('notesTime');
+    var notesBody = document.getElementById('notesBody');
+    var notesOpen = false;
+
+    var lightbox = document.getElementById('lightbox');
+    var lightboxImg = document.getElementById('lightboxImg');
+    var lightboxCaption = document.getElementById('lightboxCaption');
+    var lightboxClose = document.getElementById('lightboxClose');
+    var lightboxOpen = false;
+
+    function openLightbox(img) {
+      lightboxImg.src = img.currentSrc || img.src;
+      lightboxImg.alt = img.alt || '';
+      var fig = img.closest ? img.closest('.shot') : null;
+      var cap = fig ? fig.querySelector('figcaption') : null;
+      lightboxCaption.textContent = cap ? cap.textContent : (img.alt || '');
+      lightbox.classList.add('open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      lightboxOpen = true;
+      lightboxClose.focus();
+    }
+
+    function closeLightbox() {
+      if (!lightboxOpen) return;
+      lightboxOpen = false;
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden', 'true');
+    }
+
+    function pad(n) {
+      return n < 10 ? '0' + n : String(n);
+    }
+
+    function getNotes(slide) {
+      var tpl = slide.querySelector('template.notes-tpl');
+      return tpl ? tpl.innerHTML : '<p>No speaker notes for this slide.</p>';
+    }
+
+    function renderNotes(slide) {
+      notesTitle.textContent = slide.getAttribute('data-title') || '';
+      notesTime.textContent = 'Suggested ' + (slide.getAttribute('data-time') || '0:00');
+      notesBody.innerHTML = getNotes(slide);
+      notesBody.scrollTop = 0;
+    }
+
+    function show(index, options) {
+      options = options || {};
+      index = Math.max(0, Math.min(total - 1, index));
+      if (index === current && !options.force) {
+        return;
+      }
+
+      var old = slides[current];
+      var next = slides[index];
+
+      if (old && old !== next) {
+        old.classList.remove('active');
+        old.classList.add('leaving');
+        setTimeout(function () { old.classList.remove('leaving'); }, 340);
+      }
+
+      current = index;
+      slides.forEach(function (slide, i) {
+        slide.classList.toggle('active', i === current);
+        slide.setAttribute('aria-hidden', i === current ? 'false' : 'true');
+      });
+
+      progressBar.style.width = ((current + 1) / total * 100) + '%';
+      counter.textContent = pad(current + 1) + ' / ' + pad(total);
+      timeChip.textContent = next.getAttribute('data-time') || '';
+      renderNotes(next);
+      if (next.scrollTop) next.scrollTop = 0;
+
+      if (!options.silent) {
+        try {
+          history.replaceState(null, '', '#s' + (current + 1));
+        } catch (e) { /* file:// in some browsers */ }
+      }
+    }
+
+    function next() {
+      if (current < total - 1) show(current + 1);
+    }
+
+    function prev() {
+      if (current > 0) show(current - 1);
+    }
+
+    function setNotes(open) {
+      notesOpen = !!open;
+      notes.classList.toggle('open', notesOpen);
+      notes.setAttribute('aria-hidden', notesOpen ? 'false' : 'true');
+      notesBtn.setAttribute('aria-pressed', notesOpen ? 'true' : 'false');
+      if (notesOpen) renderNotes(slides[current]);
+    }
+
+    function toggleNotes() {
+      setNotes(!notesOpen);
+    }
+
+    // Init from hash if present.
+    var initial = 0;
+    var hashMatch = window.location.hash.match(/^#s(\d+)$/);
+    if (hashMatch) {
+      var parsed = parseInt(hashMatch[1], 10) - 1;
+      if (!isNaN(parsed)) initial = parsed;
+    }
+    slides.forEach(function (slide, i) {
+      slide.classList.toggle('active', i === initial);
+      slide.setAttribute('aria-hidden', i === initial ? 'false' : 'true');
+    });
+    current = initial;
+    progressBar.style.width = ((current + 1) / total * 100) + '%';
+    counter.textContent = pad(current + 1) + ' / ' + pad(total);
+    timeChip.textContent = slides[current].getAttribute('data-time') || '';
+    renderNotes(slides[current]);
+
+    // Keyboard.
+    document.addEventListener('keydown', function (event) {
+      var tag = (event.target && event.target.tagName) ? event.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (event.target && event.target.isContentEditable)) {
+        return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+      var key = event.key;
+      if (lightboxOpen) {
+        event.preventDefault();
+        if (key === 'Escape' || key === ' ' || key === 'Enter') {
+          closeLightbox();
+        }
+        return;
+      }
+      if (key === 'n' || key === 'N') {
+        event.preventDefault();
+        toggleNotes();
+        return;
+      }
+      if (key === 'Escape' && notesOpen) {
+        event.preventDefault();
+        setNotes(false);
+        return;
+      }
+      if (key === 'ArrowRight' || key === 'ArrowDown' || key === 'PageDown' || key === ' ') {
+        event.preventDefault();
+        next();
+      } else if (key === 'ArrowLeft' || key === 'ArrowUp' || key === 'PageUp') {
+        event.preventDefault();
+        prev();
+      } else if (key === 'Home') {
+        event.preventDefault();
+        show(0);
+      } else if (key === 'End') {
+        event.preventDefault();
+        show(total - 1);
+      }
+    });
+
+    // Click to advance. Ignore interactive elements, text selection, and the notes panel.
+    document.addEventListener('click', function (event) {
+      if (event.button !== 0) return;
+      if (event.target.closest && event.target.closest('.interactive, button, a, input, select, textarea, kbd, #notes, #lightbox, .topbar, .bottombar')) {
+        return;
+      }
+      var selection = window.getSelection ? String(window.getSelection()) : '';
+      if (selection && selection.trim().length > 0) return;
+      next();
+    });
+
+    // Touch swipe.
+    var touchStartX = 0;
+    var touchStartY = 0;
+    var touchTracking = false;
+    document.addEventListener('touchstart', function (event) {
+      if (!event.touches || event.touches.length !== 1) return;
+      if (event.target.closest && event.target.closest('#notes, #lightbox, .topbar, .bottombar')) return;
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+      touchTracking = true;
+    }, { passive: true });
+
+    document.addEventListener('touchend', function (event) {
+      if (!touchTracking) return;
+      touchTracking = false;
+      if (!event.changedTouches || event.changedTouches.length !== 1) return;
+      var dx = event.changedTouches[0].clientX - touchStartX;
+      var dy = event.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+      if (dx < 0) next(); else prev();
+    }, { passive: true });
+
+    notesBtn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      toggleNotes();
+    });
+    notesClose.addEventListener('click', function (event) {
+      event.stopPropagation();
+      setNotes(false);
+    });
+
+    // Lightbox: any click closes the image view.
+    lightbox.addEventListener('click', function (event) {
+      event.stopPropagation();
+      closeLightbox();
+    });
+
+    // Placeholder fallback and "View image" button for loaded images.
+    function markLoaded(img) {
+      var fig = img.closest ? img.closest('.shot') : null;
+      if (!fig || fig.classList.contains('has-img')) return;
+      fig.classList.add('has-img');
+      img.classList.add('zoomable');
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'view-img interactive';
+      btn.setAttribute('aria-label', 'View image: ' + (img.alt || 'screenshot'));
+      btn.innerHTML = '<span aria-hidden="true">⤢</span> View image';
+      btn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        openLightbox(img);
+      });
+      fig.appendChild(btn);
+
+      img.addEventListener('click', function (event) {
+        event.stopPropagation();
+        openLightbox(img);
+      });
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('.shot img'), function (img) {
+      if (img.complete) {
+        if (img.naturalWidth > 0) {
+          markLoaded(img);
+        } else {
+          img.classList.add('missing');
+        }
+      } else {
+        img.addEventListener('load', function () { markLoaded(img); });
+      }
+    });
+  })();
+</script>
+</body>
+</html>
